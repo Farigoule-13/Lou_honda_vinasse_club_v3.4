@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#13294b">
+  <link rel="icon" href="/public/img/favicon.png">
+  <link rel="apple-touch-icon" href="/public/img/icon-192.png">
+  <title>LHVC — Téléphone de l'hôte</title>
+  <link rel="stylesheet" href="/public/css/base.css">
+  <style>
+    /* Écran du téléphone de l'hôte (soirée sans PC, v2.7) : on le tend aux copains pour qu'ils scannent */
+    body { padding-bottom: 2rem; }
+    .wrap { max-width: 480px; margin: 0 auto; padding: 1rem; }
+    .steps { display: flex; gap: .5rem; margin-bottom: .8rem; }
+    .steps button { flex: 1; }
+    .steps button[aria-pressed=true] { background: var(--wine); color: #fff; }
+    .qr-box { background: #fff; border-radius: 18px; padding: 1rem; text-align: center; }
+    .qr-box svg { width: min(78vw, 340px); height: auto; display: block; margin: 0 auto; }
+    .qr-box h2 { margin: .2rem 0 .6rem; font-family: var(--serif); font-weight: normal; color: var(--wine); }
+    .qr-box p { margin: .5rem 0 0; font-size: 1.05rem; }
+    .big { font-size: 1.4rem; font-weight: 700; word-break: break-all; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: 1rem; }
+    .grid a { display: block; text-align: center; text-decoration: none; padding: 1rem .5rem; border-radius: 14px; background: var(--card, #fffdf8);
+      color: var(--wine); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    .grid a span { display: block; font-size: 1.8rem; }
+    .status { text-align: center; margin: .8rem 0 0; }
+    .mode { text-align: center; margin: 0 0 .8rem; }
+  </style>
+</head>
+<body>
+  <header class="topbar"><h1><img src="/public/img/logo.jpg" alt="" style="width:34px;height:34px;border-radius:50%">Soirée · téléphone de l'hôte</h1></header>
+  <div class="wrap">
+    <p class="mode" id="mode"></p>
+    <div id="warn"></div>
+    <div class="steps" id="steps"></div>
+    <div class="qr-box" id="qr"></div>
+    <p class="status" id="status">…</p>
+    <div class="grid">
+      <a href="/"><span>🍷</span>Mon vote</a>
+      <a href="/admin"><span>🎛️</span>Animateur</a>
+      <a href="/tv?solo=1"><span>🏆</span>Révélation</a>
+      <a href="/admin#reglages" id="lnk-set"><span>⚙️</span>Mode de jeu &amp; Wi-Fi</a>
+      <a href="/club/" style="grid-column:1/-1"><span>📚</span>Le site du club (fiches, quiz, règles), servi par ton téléphone</a>
+    </div>
+    <p class="hint center" style="margin-top:1rem">Montre les QR codes à chaque copain : d'abord le Wi-Fi (ton partage de connexion, ou celui de la maison),
+      puis le vote. Ensuite chacun garde la page ouverte sur son téléphone.<br>
+      Toi aussi tu joues : 🍷 <em>Mon vote</em>. L'animateur (🎛️) lance les bouteilles et la révélation.</p>
+    <p class="hint center">📶 Un partage de connexion Android accepte en général 5 à 10 appareils selon le modèle.
+      Chez quelqu'un qui a une box : mets tout le monde (et ton téléphone) sur le Wi-Fi de la box, c'est sans limite.</p>
+  </div>
+  <script src="/public/js/vendor/qrcode.js"></script>
+  <script src="/public/js/shared/client.js"></script>
+  <script>
+  (() => {
+    const { createApi, poller, esc, qrSvg } = LHVC.Client;
+    const Api = createApi('lhvc_tv_none');
+    let step = 'wifi', chosen = false, last = null, lastKey = '';
+    const PHASES = { accueil: 'Inscriptions en cours', pret: 'Partie lancée', degustation: 'Vote en cours', pause: 'Entre deux bouteilles',
+                     fin: 'Tout est goûté', revelation: 'Révélation' };
+    const MODES = { decouvert: '🍾 Tout à découvert', tirage: '🎲 À l’aveugle (tirage)', tickets: '🎟️ À l’aveugle (tickets)', manuel: '✍️ À l’aveugle (manuel)' };
+
+    function paint() {
+      const d = last; if (!d) return;
+      const j = d.join, steps = [];
+      if (j.wifi) steps.push(['wifi', '1 · Wi-Fi']);
+      steps.push(['vote', `${j.wifi ? 2 : 1} · Vote`]);
+      if (!chosen) step = j.wifi ? 'wifi' : 'vote';
+      document.getElementById('mode').innerHTML = `<span class="pill">${d.theme === 'bulles' ? '🫧 Soirée bulles' : '🍷 Soirée vins'}</span> <span class="pill">${MODES[d.anonMode] || esc(d.anonMode)}</span>
+        <span class="pill">${d.sansTele ? '📱 Sans télé' : '📺 Avec télé'}</span>`;
+      document.getElementById('steps').innerHTML = steps.map(([k, t]) =>
+        `<button class="btn-ghost" data-step="${k}" aria-pressed="${k === step}">${t}</button>`).join('');
+      document.getElementById('qr').innerHTML = step === 'wifi' && j.wifi
+        ? `<h2>📶 Connecte-toi au Wi-Fi</h2>${qrSvg(j.wifi.qr)}<p class="big">${esc(j.wifi.ssid)}</p>
+           <p class="hint">Scanne avec l'appareil photo, ou cherche ce réseau dans les réglages Wi-Fi.</p>`
+        : `<h2>🍷 Ouvre la page de vote</h2>${qrSvg(j.url)}<p class="big">${esc(j.url.replace('http://', ''))}</p>
+           <p class="hint">Une fois sur le Wi-Fi, scanne ce code avec l'appareil photo, puis inscris-toi.</p>`;
+      const n = d.members.length;
+      document.getElementById('status').innerHTML = `${PHASES[d.phase] || ''} · <strong>${n}</strong> inscrit${n > 1 ? 's' : ''}` +
+        (d.currentBottle != null && d.phase === 'degustation' ? ` · bouteille n°${d.currentBottle} : ${d.voted} / ${d.total} votes` : '');
+      const w = [];
+      if (!j.wifi) w.push('📶 Ajoute le nom et le mot de passe du Wi-Fi dans <a href="/admin">Animateur</a> → ⚙️ Réglages : un QR Wi-Fi apparaîtra ici.');
+      if (j.host === 'localhost') w.push('📡 Adresse du réseau introuvable : saisis-la dans <a href="/admin">Animateur</a> → ⚙️ Réglages → « Adresse du serveur ».');
+      document.getElementById('warn').innerHTML = w.map(x => `<p class="notice">${x}</p>`).join('');
+    }
+
+    poller(async () => {
+      const r = await Api.get('/api/tv');
+      if (!r.data.ok) { document.getElementById('status').textContent = '📡 Serveur arrêté ? Relance-le dans Termux (commande : vinasse).'; return; }
+      last = r.data;
+      const { now, nextAt, ...visible } = last;
+      const key = JSON.stringify([visible.join, visible.phase, visible.members.length, visible.voted, visible.total, visible.anonMode, visible.theme, visible.sansTele, step]);
+      if (key !== lastKey) { lastKey = key; paint(); }
+    }, 2000).start();
+
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-step]');
+      if (b) { step = b.dataset.step; chosen = true; lastKey = ''; paint(); }
+    });
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" href="/public/img/favicon.png">
+  <link rel="apple-touch-icon" href="/public/img/icon-192.png">
+  <title>LHVC — Tickets à imprimer</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; padding: 12mm; color: #2b2023; }
+    .bar { display: flex; gap: 1rem; align-items: center; margin-bottom: 8mm; }
+    .bar button { font: inherit; padding: .6rem 1rem; border: none; border-radius: 8px; background: #13294b; color: #fff; cursor: pointer; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
+    .t { border: 1px dashed #999; padding: 5mm; text-align: center; break-inside: avoid; height: 62mm; display: flex; flex-direction: column; justify-content: space-between; }
+    .t .club { font-family: Georgia, serif; font-style: italic; color: #13294b; font-size: 11pt; }
+    .t .n { font-family: Georgia, serif; font-size: 26pt; line-height: 1; }
+    .t svg { width: 32mm; height: 32mm; margin: 0 auto; display: block; }
+    .t .s { font-size: 7.5pt; color: #777; }
+    .warn { background: #fff3cd; padding: .6rem .8rem; border-radius: 8px; }
+    @media print { .bar, .warn { display: none; } body { padding: 8mm; } }
+  </style>
+</head>
+<body>
+  <div class="bar"><button onclick="print()">🖨️ Imprimer</button><span id="info"></span></div>
+  <p class="warn">Imprimez le jour même : le QR code contient l'adresse actuelle du PC sur le réseau.
+     Découpez, pliez chaque ticket en deux (numéro à l'intérieur) et mettez-les dans l'urne.</p>
+  <div id="grid" class="grid"></div>
+  <script src="/public/js/vendor/qrcode.js"></script>
+  <script src="/public/js/shared/client.js"></script>
+  <script>
+    (async () => {
+      const { createApi, qrSvg, esc } = LHVC.Client;
+      const r = await createApi('lhvc_admin_token').get('/api/admin/tickets');
+      const grid = document.getElementById('grid');
+      if (!r.data.ok) { grid.innerHTML = `<p>${esc(r.data.error)} Connectez-vous d'abord sur <a href="/admin">/admin</a>.</p>`; return; }
+      const { list, join } = r.data;
+      if (!list.length) { grid.innerHTML = '<p>Aucun ticket : générez-les depuis la page animateur (Réglages → Tickets).</p>'; return; }
+      document.getElementById('info').textContent = `${list.length} tickets · adresse ${join.url}`;
+      grid.innerHTML = list.map(t => `
+        <div class="t"><div class="club"><img src="/public/img/logo.jpg" alt="" style="height:11mm;vertical-align:middle"> Lou Honda Vinasse Club</div>
+          <div class="n">N°${t.num}</div>${qrSvg(`${join.url}t/${t.token}`)}
+          <div class="s">Scanne-moi avec l'appareil photo · code ${t.token}</div></div>`).join('');
+    })();
+  </script>
+</body>
+</html>

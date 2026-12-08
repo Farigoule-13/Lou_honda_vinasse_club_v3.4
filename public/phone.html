@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#13294b">
+  <link rel="manifest" href="/public/manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Vinasse Club">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="icon" href="/public/img/favicon.png">
+  <link rel="apple-touch-icon" href="/public/img/icon-192.png">
+  <title>LHVC — Isoloir</title>
+  <link rel="stylesheet" href="/public/css/base.css">
+  <link rel="stylesheet" href="/public/css/phone.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1><img class="logo-mini" src="/public/img/logo.jpg" alt=""> <span class="long">Lou Honda Vinasse Club</span><span class="short">LHVC</span></h1>
+    <div id="who" class="who hidden"><span></span><button class="btn-small" data-action="menu" aria-label="Menu">☰</button></div>
+  </header>
+  <main id="app"></main>
+  <div id="toast" class="toast"></div>
+
+  <script src="/public/js/shared/client.js"></script>
+  <script src="/public/js/phone/views.js"></script>
+  <script src="/public/js/phone/open.js"></script>
+  <script src="/public/js/phone/app.js"></script>
+</body>
+</html>

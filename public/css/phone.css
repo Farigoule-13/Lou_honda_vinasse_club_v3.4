@@ -1,0 +1,77 @@
+/* =========================================================
+ * PHONE — Mise en page spécifique au téléphone
+ * ========================================================= */
+.vote-card { padding-top: .8rem; }
+.bottle-head { display: flex; align-items: baseline; justify-content: center; gap: .5rem; margin-bottom: .4rem; }
+.bottle-head .label { font-family: var(--serif); font-style: italic; color: var(--muted); font-size: 1.1rem; }
+.bottle-head .num { font-family: var(--serif); color: var(--wine); font-size: 2.6rem; line-height: 1; }
+
+.note-box { background: linear-gradient(160deg, #eef6fb, #f6ecd8); border-radius: 16px; padding: .9rem .8rem 1rem; text-align: center; }
+.note-value { font-family: var(--serif); font-size: 3.4rem; line-height: 1; color: var(--wine-dark); }
+.note-value small { font-size: 1.2rem; color: var(--muted); }
+.note-mood { margin: .3rem 0 .6rem; font-weight: 600; }
+.note-ctrl { display: flex; align-items: center; gap: .6rem; }
+.note-ctrl button { width: 3.2rem; height: 3.2rem; font-size: 1.6rem; padding: 0; border-radius: 50%; flex: 0 0 auto; }
+input[type=range] { -webkit-appearance: none; appearance: none; height: 2.6rem; padding: 0; margin: 0; border: none;
+                    background: transparent; box-shadow: none; }
+input[type=range]::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: linear-gradient(90deg, var(--sky), var(--wine), #7b1e3a); }
+input[type=range]::-moz-range-track { height: 10px; border-radius: 5px; background: linear-gradient(90deg, var(--sky), var(--wine), #7b1e3a); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 34px; height: 34px; margin-top: -12px; border-radius: 50%;
+                                          background: #fff; border: 3px solid var(--wine); box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 3px solid var(--wine); }
+
+.skill-hint { font-size: .82rem; }
+
+/* Numéro secret à maintenir */
+.hold { position: relative; margin: .4rem auto .6rem; max-width: 280px; height: 130px; border-radius: 16px; overflow: hidden;
+        user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; cursor: pointer; }
+.hold-cover, .hold-value { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; }
+.hold-cover { background: repeating-linear-gradient(90deg, var(--wine) 0 18px, #1d4f86 18px 36px);
+              color: #fff; font-weight: 600; line-height: 1.3; padding: .5rem; flex-direction: column; transition: opacity .1s; }
+.hold.on .hold-cover { opacity: 0; }
+.hold-value { background: var(--gold-soft); opacity: 0; transition: opacity .1s; }
+.hold.on .hold-value { opacity: 1; }
+.secret-num { font-family: var(--serif); font-size: 5rem; color: var(--wine-dark); line-height: 1; }
+
+details.card summary { cursor: pointer; list-style: none; }
+details.card summary::-webkit-details-marker { display: none; }
+
+/* ---------- v2.4 : journal des charclages, lien bouton ---------- */
+.news summary { cursor: pointer; }
+.news-list { list-style: none; margin: .6rem 0 0; padding: 0; }
+.news-list li { padding: .55rem .7rem; border-radius: 10px; background: #f6efe1; margin-top: .4rem; font-size: .95rem; border-left: 4px solid #c9b98f; }
+.news-list li.reussi, .news-list li.perce { border-left-color: var(--red, #c8102e); }
+.news-list li.bloque { border-left-color: #3fa9dc; }
+.news-list li.fresh { background: var(--gold-soft); animation: news-in .5s ease-out; }
+.news-list li.fresh::after { content: ' nouveau'; font-size: .7rem; font-weight: 700; text-transform: uppercase; color: #8a5a00; margin-left: .3rem; }
+@keyframes news-in { from { opacity: 0; transform: translateY(6px); } }
+a.as-btn { display: block; text-align: center; text-decoration: none; box-sizing: border-box; }
+a.as-btn { border-radius: 12px; padding: .95rem 1rem; margin: .9rem 0 .6rem; font-size: 1.1rem; }
+
+/* ---------- Mode « Tout à découvert » (v2.7) ---------- */
+.open-head { display: flex; align-items: center; gap: .8rem; margin-bottom: .3rem; }
+.open-num { font-family: var(--serif); font-size: 1.6rem; color: #fff; background: var(--wine); border-radius: 12px; padding: .2rem .65rem; flex: 0 0 auto; }
+.open-head.big .open-num { font-size: 2.2rem; }
+.open-who { display: flex; flex-direction: column; line-height: 1.15; }
+.open-who .label { font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.open-who strong { font-family: var(--serif); font-size: 1.35rem; color: var(--wine-dark); }
+.open-head.big .open-who strong { font-size: 1.7rem; }
+.open-bits { margin: .2rem 0; font-weight: 600; }
+.open-origin { margin: .1rem 0 .4rem; color: var(--muted); }
+.open-pitch { margin: .5rem 0 .8rem; padding: .6rem .8rem; border-left: 4px solid var(--gold); background: #fbf3dd; border-radius: 0 10px 10px 0; font-style: italic; }
+.open-results { background: #eef6fb; border-radius: 12px; padding: .7rem .9rem; margin: .6rem 0; }
+.open-results p { margin: .35rem 0; }
+.open-mean { display: flex; align-items: baseline; justify-content: center; gap: .4rem; }
+.open-mean span { font-family: var(--serif); font-size: 2.6rem; color: var(--wine-dark); }
+.open-mean small { color: var(--muted); }
+.chip-mot { display: inline-block; background: #fff; border: 1px solid var(--line); border-radius: 99px; padding: .15rem .6rem; margin: .1rem 0; font-size: .9rem; }
+.fiche { margin: .6rem 0; border: 1px solid var(--line); border-radius: 12px; padding: .5rem .8rem; background: #fffaf0; }
+.fiche summary { cursor: pointer; padding: .2rem 0; }
+.fiche-item { border-top: 1px dashed var(--line); padding-top: .5rem; margin-top: .5rem; }
+.fiche-item h4 { margin: 0 0 .25rem; font-family: var(--serif); color: var(--wine-dark); font-size: 1.05rem; }
+.fiche-item p { margin: .2rem 0; font-size: .95rem; }
+.fiche-fun { color: #6b4e00; }
+.check { display: flex; gap: .6rem; align-items: flex-start; padding: .7rem .8rem; border-radius: 12px; background: #fbeaea; margin: .6rem 0 .2rem; cursor: pointer; }
+.check input { width: 1.4rem; height: 1.4rem; margin-top: .1rem; accent-color: var(--red); flex: 0 0 auto; }
+#mot-hint.need { color: var(--err); font-weight: 700; }
+.journal-item { border-top: 1px solid var(--line); padding-top: .7rem; margin-top: .7rem; }

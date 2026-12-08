@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#13294b">
+  <link rel="icon" href="/public/img/favicon.png">
+  <link rel="apple-touch-icon" href="/public/img/icon-192.png">
+  <title>LHVC — SAVIM (hôte)</title>
+  <link rel="stylesheet" href="/public/css/base.css">
+  <style>
+    /* Écran du téléphone de l'hôte (mode SAVIM) : on le tend aux copains pour qu'ils scannent */
+    body { padding-bottom: 2rem; }
+    .wrap { max-width: 480px; margin: 0 auto; padding: 1rem; }
+    .steps { display: flex; gap: .5rem; margin-bottom: .8rem; }
+    .steps button { flex: 1; }
+    .steps button[aria-pressed=true] { background: var(--wine); color: #fff; }
+    .qr-box { background: #fff; border-radius: 18px; padding: 1rem; text-align: center; }
+    .qr-box svg { width: min(78vw, 340px); height: auto; display: block; margin: 0 auto; }
+    .qr-box h2 { margin: .2rem 0 .6rem; font-family: var(--serif); font-weight: normal; color: var(--wine); }
+    .qr-box p { margin: .5rem 0 0; font-size: 1.05rem; }
+    .qr-box p.big { word-break: break-all; }
+    .big { font-size: 1.4rem; font-weight: 700; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: 1rem; }
+    .grid a { display: block; text-align: center; text-decoration: none; padding: 1rem .5rem; border-radius: 14px; background: var(--card, #fffdf8);
+      color: var(--wine); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    .grid a span { display: block; font-size: 1.8rem; }
+    .status { text-align: center; margin: .8rem 0 0; }
+  </style>
+</head>
+<body>
+  <header class="topbar"><h1><img src="/public/img/logo.jpg" alt="" style="width:34px;height:34px;border-radius:50%">SAVIM · téléphone de l'hôte</h1></header>
+  <div class="wrap">
+    <div id="warn"></div>
+    <div class="steps" id="steps"></div>
+    <div class="qr-box" id="qr"></div>
+    <p class="status" id="status">…</p>
+    <div class="grid">
+      <a href="/salon"><span>🥂</span>Mon appli</a>
+      <a href="/resultats"><span>🏆</span>Résultats</a>
+      <a href="/admin"><span>🎛️</span>Réglages Wi-Fi</a>
+    </div>
+    <p class="hint center" style="margin-top:1rem">Montre les QR codes à chaque copain : d'abord le Wi-Fi (ton partage de connexion), puis l'appli.
+      Une fois l'appli ouverte, ils peuvent s'éloigner : leurs notes restent sur leur téléphone et reviennent ici dès qu'ils se reconnectent à ton partage.
+      <br>« Adresse » sert à ceux qui utilisent la version en ligne de l'appli : ils scannent ce QR dans <em>📷 Scanner</em> pour savoir où envoyer leurs notes.</p>
+  </div>
+  <script src="/public/js/vendor/qrcode.js"></script>
+  <script src="/public/js/shared/client.js"></script>
+  <script>
+  (() => {
+    const { createApi, poller, esc, qrSvg } = LHVC.Client;
+    const Api = createApi('lhvc_tv_none');
+    let step = 'wifi', chosen = false, last = null, lastKey = '';
+    const PHASES = { accueil: 'Inscriptions en cours', pret: 'Partie lancée', degustation: 'Dégustation', pause: 'Entre deux bouteilles',
+                     fin: 'Tout est goûté', revelation: 'Révélation' };
+
+    function paint() {
+      const d = last; if (!d) return;
+      const j = d.join, steps = [];
+      const origin = j.url.replace(/\/$/, '');
+      if (j.wifi) steps.push(['wifi', '1 · Wi-Fi']);
+      steps.push(['vote', `${j.wifi ? 2 : 1} · Appli`]);
+      steps.push(['host', `${j.wifi ? 3 : 2} · Adresse`]);
+      if (!chosen) step = j.wifi ? 'wifi' : 'vote';      // tant que l'hôte n'a rien touché : Wi-Fi d'abord s'il existe
+      document.getElementById('steps').innerHTML = steps.map(([k, t]) =>
+        `<button class="btn-ghost" data-step="${k}" aria-pressed="${k === step}">${t}</button>`).join('');
+      document.getElementById('qr').innerHTML = step === 'wifi'
+        ? `<h2>📶 Connecte-toi au partage</h2>${qrSvg(j.wifi.qr)}<p class="big">${esc(j.wifi.ssid)}</p>
+           <p class="hint">Scanne avec l'appareil photo, ou cherche ce réseau dans les réglages Wi-Fi.</p>`
+        : step === 'vote'
+        ? `<h2>🥂 Ouvre l'appli du salon</h2>${qrSvg(origin + '/salon')}<p class="big">${esc(origin.replace('http://', ''))}/salon</p>
+           <p class="hint">Une fois connecté au partage, scanne ce code avec l'appareil photo. Garde l'onglet ouvert toute la journée.</p>`
+        : `<h2>📶 Adresse de mon serveur</h2>${qrSvg(origin)}<p class="big">${esc(origin.replace('http://', ''))}</p>
+           <p class="hint">Pour la version en ligne de l'appli : 📷 Scanner → ce QR. L'appli saura où envoyer les notes.</p>`;
+      const sp = d.salon || { membres: 0, notes: 0 };
+      document.getElementById('status').innerHTML =
+        `🥂 <strong>${sp.notes}</strong> note${sp.notes > 1 ? 's' : ''} reçue${sp.notes > 1 ? 's' : ''} de <strong>${sp.membres}</strong> dégustateur${sp.membres > 1 ? 's' : ''}`;
+      const w = [];
+      if (!j.wifi) w.push('📶 Ajoute le nom et le mot de passe de ton partage de connexion dans <a href="/admin">Animateur</a> → ⚙️ Réglages : un QR Wi-Fi apparaîtra ici.');
+      if (j.host === 'localhost') w.push('📡 Adresse du partage introuvable : saisis-la dans <a href="/admin">Animateur</a> → ⚙️ Réglages → « Adresse du serveur ».');
+      document.getElementById('warn').innerHTML = w.map(x => `<p class="notice">${x}</p>`).join('');
+    }
+
+    poller(async () => {
+      const r = await Api.get('/api/tv');
+      if (!r.data.ok) { document.getElementById('status').textContent = '📡 Serveur arrêté ? Relance-le dans Termux.'; return; }
+      last = r.data;
+      try { last.salon = (await Api.get('/api/salon/ping')).data; } catch { /* rien */ }
+      const key = JSON.stringify([last.join, last.salon, step]);
+      if (key !== lastKey) { lastKey = key; paint(); }
+    }, 2000).start();
+
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-step]');
+      if (b) { step = b.dataset.step; chosen = true; lastKey = ''; paint(); }
+    });
+  })();
+  </script>
+</body>
+</html>

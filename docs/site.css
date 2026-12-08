@@ -1,0 +1,125 @@
+/* =========================================================
+ * SITE DU CLUB — mise en page (complète base.css, la même que l'appli de soirée)
+ * Mobile : barre d'onglets en bas. Grand écran : onglets en haut, contenu plus large.
+ * ========================================================= */
+body { padding-bottom: 5.2rem; }
+main { max-width: 760px; }
+.topbar h1 a { color: inherit; text-decoration: none; display: flex; align-items: center; gap: .5rem; }
+.topbar .ver { font-size: .75rem; opacity: .7; }
+
+/* Barre d'onglets */
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; background: var(--wine-deep);
+        border-top: 3px solid var(--gold); padding-bottom: env(safe-area-inset-bottom); }
+.tabs a { flex: 1; text-align: center; color: #cfd7e6; text-decoration: none; font-size: .72rem; padding: .45rem .1rem .5rem; line-height: 1.15; }
+.tabs a span { display: block; font-size: 1.35rem; }
+.tabs a.on { color: #fff; background: rgba(255,255,255,.08); box-shadow: inset 0 3px 0 var(--sun); }
+.tabs a.play { color: var(--sun); font-weight: 700; }
+@media (min-width: 900px) {
+  body { padding-bottom: 1rem; }
+  .tabs { position: sticky; top: 3.6rem; bottom: auto; border-top: none; border-bottom: 3px solid var(--gold); justify-content: center; }
+  .tabs a { flex: 0 0 auto; font-size: .95rem; padding: .6rem 1.1rem; display: flex; gap: .4rem; align-items: center; }
+  .tabs a span { display: inline; font-size: 1.1rem; }
+}
+
+/* Fil d'Ariane et en-têtes */
+.crumbs { font-size: .9rem; margin: 0 0 .6rem; color: var(--muted); }
+.crumbs a { color: var(--wine); }
+h2.page { font-family: var(--serif); color: var(--wine); font-weight: normal; font-size: 1.6rem; margin: .2rem 0 .8rem; }
+.lead { font-size: 1.05rem; }
+
+/* Recherche et filtres */
+.search { position: sticky; top: 3.75rem; z-index: 4; background: var(--bg); padding: .3rem 0 .5rem; }
+@media (min-width: 900px) { .search { top: 7.1rem; } }
+.search input { margin: 0; }
+.filters { display: flex; flex-wrap: wrap; gap: .4rem; margin: .5rem 0 .2rem; }
+.filters button { padding: .4rem .8rem; border-radius: 99px; background: #efe6dd; font-size: .9rem; }
+.filters button.on { background: var(--wine); color: #fff; }
+.count { color: var(--muted); font-size: .9rem; margin: .3rem 0 .6rem; }
+
+/* Grilles de vignettes */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: .7rem; }
+.tile { display: block; background: var(--card); border-radius: var(--radius); padding: .85rem .9rem; text-decoration: none; color: var(--text);
+        box-shadow: 0 1px 2px rgba(60,20,30,.06), 0 3px 10px rgba(60,20,30,.05); border-left: 5px solid var(--line); }
+.tile:active { transform: scale(.98); }
+.tile strong { display: block; font-family: var(--serif); font-size: 1.12rem; color: var(--wine-dark); font-weight: normal; }
+.tile small { color: var(--muted); display: block; margin-top: .2rem; font-size: .85rem; line-height: 1.3; }
+.tile .em { font-size: 1.6rem; }
+.tile.rouge { border-left-color: var(--red); } .tile.blanc { border-left-color: var(--sun); }
+.tile.big { text-align: center; border-left: none; border-top: 5px solid var(--gold); }
+.tile.big .em { font-size: 2.2rem; display: block; }
+
+/* Listes cliquables */
+.rows { list-style: none; padding: 0; margin: 0; }
+.rows li a { display: block; padding: .7rem .2rem; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--text); }
+.rows li a strong { color: var(--wine-dark); }
+.rows li a small { display: block; color: var(--muted); font-size: .88rem; }
+
+/* Fiches */
+.fiche-head { display: flex; align-items: center; gap: .8rem; }
+.fiche-head .em { font-size: 2.6rem; }
+.fiche-head h2 { margin: 0; }
+.tag { display: inline-block; padding: .15rem .6rem; border-radius: 99px; font-size: .85rem; font-weight: 600; background: #efe6dd; margin: .1rem .2rem .1rem 0; }
+.tag.rouge { background: #fbe3e6; color: #8d0b20; } .tag.blanc { background: #fdf3cf; color: #6b4e00; }
+.tag.rose { background: #fde4ee; color: #9b2457; } .tag.bio { background: #e1f3e2; color: #1d5e20; }
+a.tag { text-decoration: none; color: var(--wine); background: #e4edf7; }
+dl.facts { margin: .6rem 0; } dl.facts dt { font-weight: 700; color: var(--wine-dark); margin-top: .7rem; } dl.facts dd { margin: .2rem 0 0; }
+.fun { background: #fbf3dd; border-left: 4px solid var(--gold); padding: .6rem .8rem; border-radius: 0 10px 10px 0; margin: .7rem 0; }
+.cuvee { border-top: 1px dashed var(--line); padding: .6rem 0; }
+.cuvee:first-child { border-top: none; }
+
+/* Accueil */
+.hero { text-align: center; padding: .4rem 0 .2rem; }
+.hero img { width: 150px; border-radius: 50%; border: 4px solid var(--gold); box-shadow: 0 8px 22px rgba(19,41,75,.25); }
+.hero h2 { font-family: var(--serif); font-style: italic; color: var(--wine); font-weight: normal; font-size: 1.8rem; margin: .5rem 0 .2rem; }
+.daily { border-top: 5px solid var(--sun); }
+.big-play { display: flex; align-items: center; justify-content: center; gap: .6rem; font-size: 1.25rem; padding: 1.1rem;
+            background: linear-gradient(135deg, var(--red), #e0533b); color: #fff; border-radius: var(--radius); text-decoration: none; font-weight: 700;
+            box-shadow: 0 6px 18px rgba(200,16,46,.3); margin: .4rem 0 1rem; }
+
+/* Quiz */
+.q-progress { height: 8px; background: #efe6dd; border-radius: 99px; overflow: hidden; margin: .2rem 0 .8rem; }
+.q-progress div { height: 100%; background: var(--gold); transition: width .3s; }
+.q-text { font-size: 1.15rem; font-weight: 600; margin: .3rem 0 .8rem; }
+.q-opts { display: grid; gap: .55rem; }
+.q-opts button { text-align: left; justify-content: flex-start; background: #fff; border: 1.5px solid var(--line); font-weight: 600; }
+.q-opts button.good { background: #dff1e0; border-color: var(--ok); }
+.q-opts button.bad { background: #fde3e3; border-color: var(--err); }
+.q-expl { margin-top: .8rem; }
+.score-big { font-family: var(--serif); font-size: 3.2rem; color: var(--wine); }
+
+/* Calculateur */
+.calc-out { font-size: 1.05rem; }
+.calc-out td { padding: .45rem .2rem; border-bottom: 1px solid var(--line); }
+.calc-out td:last-child { text-align: right; font-weight: 700; white-space: nowrap; }
+.calc-out tr.total td { border-bottom: none; font-size: 1.25rem; color: var(--wine); }
+.plus { color: var(--ok); } .minus { color: var(--err); }
+table.tiers { width: 100%; border-collapse: collapse; font-size: .95rem; }
+table.tiers td, table.tiers th { padding: .4rem .3rem; border-bottom: 1px solid var(--line); text-align: left; }
+
+/* Jouer */
+.step { display: flex; gap: .8rem; align-items: flex-start; margin: .8rem 0; }
+.step b.n { flex: 0 0 2rem; height: 2rem; border-radius: 50%; background: var(--wine); color: #fff; display: flex; align-items: center; justify-content: center; }
+.cam { position: relative; margin-top: .6rem; border-radius: 14px; overflow: hidden; background: #000; }
+.cam video { width: 100%; display: block; }
+.cam .frame { position: absolute; inset: 15%; border: 3px solid var(--sun); border-radius: 14px; pointer-events: none; }
+code.cmd { background: #13294b; color: #f6e7b8; padding: .15rem .45rem; border-radius: 6px; font-size: .95rem; }
+.wifi-box { background: #e4edf7; border-radius: 12px; padding: .7rem .9rem; margin-top: .6rem; }
+footer.site { text-align: center; color: var(--muted); font-size: .82rem; margin: 1.5rem 0 .5rem; }
+footer.site a { color: var(--muted); }
+
+/* Histoire (frise) et accords */
+.timeline { list-style: none; margin: 0; padding: 0 0 0 1rem; border-left: 3px solid var(--gold); }
+.timeline li { position: relative; padding: .2rem 0 .9rem .8rem; }
+.timeline li::before { content: ''; position: absolute; left: -1.55rem; top: .45rem; width: .9rem; height: .9rem; border-radius: 50%; background: var(--wine); border: 3px solid var(--gold-soft); }
+.timeline b { display: block; color: var(--wine); font-family: var(--serif); font-size: 1.1rem; }
+.tile.accord { border-left-color: var(--sky); }
+.tile.accord .vin { margin: .35rem 0 .2rem; font-weight: 600; color: var(--wine-dark); }
+h3 { color: var(--wine-dark); margin: 1rem 0 .5rem; }
+
+/* Nuancier du rosé */
+.nuancier { display: grid; gap: .55rem; }
+.nuance { display: flex; gap: .7rem; align-items: center; }
+.pastille { flex: 0 0 2.2rem; height: 2.2rem; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+.pastille.n0 { background: #f3e3d3; } .pastille.n1 { background: #f8d6d4; } .pastille.n2 { background: #f6b994; }
+.pastille.n3 { background: #f08a7b; } .pastille.n4 { background: #d9435a; } .pastille.n5 { background: #f1c4b4; }
+pre.cmd-block { background: #13294b; color: #f6e7b8; padding: .6rem .8rem; border-radius: 10px; font-size: .78rem; white-space: pre-wrap; word-break: break-all; user-select: all; }

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" href="/public/img/favicon.png">
+  <link rel="apple-touch-icon" href="/public/img/icon-192.png">
+  <title>LHVC — Affiche de l'isoloir</title>
+  <style>
+    @page { size: A4 portrait; margin: 12mm; }
+    body { font-family: system-ui, sans-serif; color: #2b2023; margin: 0; padding: 10mm; text-align: center; }
+    .bar { margin-bottom: 6mm; }
+    .bar button { font: inherit; padding: .6rem 1rem; border: none; border-radius: 8px; background: #13294b; color: #fff; cursor: pointer; }
+    h1 { font-family: Georgia, serif; font-style: italic; color: #13294b; font-size: 26pt; margin: 0 0 2mm; font-weight: normal; }
+    .tag { font-size: 13pt; color: #7a6d70; margin-bottom: 8mm; }
+    .qrs { display: flex; justify-content: center; gap: 12mm; }
+    .q { border: 2px solid #13294b; border-radius: 6mm; padding: 6mm; width: 78mm; }
+    .q .n { display: inline-block; width: 11mm; height: 11mm; line-height: 11mm; border-radius: 50%; background: #13294b; color: #fff; font-weight: bold; font-size: 15pt; }
+    .q h2 { font-family: Georgia, serif; font-size: 18pt; margin: 3mm 0; font-weight: normal; }
+    .q svg { width: 56mm; height: 56mm; display: block; margin: 0 auto; }
+    .q p { font-size: 10pt; margin: 3mm 0 0; word-break: break-all; }
+    ol { text-align: left; max-width: 165mm; margin: 7mm auto 0; font-size: 13pt; line-height: 1.6; }
+    .warn { background: #fff3cd; padding: .6rem .8rem; border-radius: 8px; margin: 0 auto 6mm; max-width: 165mm; text-align: left; }
+    @media print { .bar, .warn { display: none; } body { padding: 0; } }
+  </style>
+</head>
+<body>
+  <div class="bar"><button onclick="print()">🖨️ Imprimer</button></div>
+  <div id="warn" class="warn"></div>
+  <img src="/public/img/logo.jpg" alt="Logo du club" style="width:52mm;display:block;margin:0 auto 3mm">
+  <h1>Isoloir du Lou Honda Vinasse Club</h1>
+  <div class="tag">Une personne à la fois · cache bien ton écran</div>
+  <div class="qrs" id="qrs"></div>
+  <ol>
+    <li>Scanne le QR <strong>1</strong> avec l'appareil photo : ton téléphone rejoint le Wi-Fi.</li>
+    <li>Scanne le QR <strong>2</strong> : la page de vote s'ouvre.</li>
+    <li>Première fois : inscris-toi. Ensuite : la page s'ouvre directement sur le vote.</li>
+    <li>Vote, puis <strong>coupe le Wi-Fi</strong> en sortant pour laisser la place.</li>
+  </ol>
+  <script src="/public/js/vendor/qrcode.js"></script>
+  <script src="/public/js/shared/client.js"></script>
+  <script>
+    (async () => {
+      const { createApi, qrSvg, esc } = LHVC.Client;
+      const r = await createApi('lhvc_none').get('/api/tv');
+      if (!r.data.ok) return;
+      const j = r.data.join;
+      const w = document.getElementById('warn');
+      w.innerHTML = (j.wifi ? '' : '⚠️ Wi-Fi non renseigné : page animateur → Réglages → « QR code Wi-Fi ». ') +
+        `Adresse dans le QR 2 : <strong>${esc(j.url)}</strong>. Si le PC change d'adresse (autre réseau), réimprimez.`;
+      document.getElementById('qrs').innerHTML =
+        (j.wifi ? `<div class="q"><span class="n">1</span><h2>Wi-Fi</h2>${qrSvg(j.wifi.qr)}<p>Réseau : <strong>${esc(j.wifi.ssid)}</strong></p></div>` : '') +
+        `<div class="q"><span class="n">${j.wifi ? 2 : 1}</span><h2>Voter</h2>${qrSvg(j.url)}<p>${esc(j.url)}</p></div>`;
+    })();
+  </script>
+</body>
+</html>

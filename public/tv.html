@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/public/img/favicon.png">
+  <link rel="apple-touch-icon" href="/public/img/icon-192.png">
+  <title>LHVC — Télé</title>
+  <link rel="stylesheet" href="/public/css/tv.css">
+  <style>.hidden { display: none !important; }</style>
+</head>
+<body>
+  <div id="offline" class="offline-banner hidden">📡 Serveur injoignable : la fenêtre noire du serveur est-elle toujours ouverte ?</div>
+  <div class="skyline" aria-hidden="true">
+    <svg viewBox="0 0 1600 260" preserveAspectRatio="xMidYMax slice">
+      <path fill="#a9bcd3" d="M0,260 V205 Q180,190 330,170 Q470,120 560,92 L600,80 Q640,74 680,82 L760,98 Q900,140 1010,176 Q1200,200 1600,196 V260 Z"/>
+      <g fill="#a9bcd3"><rect x="590" y="44" width="96" height="40"/><path d="M610,44 q28,-30 56,0 z"/><rect x="626" y="-4" width="24" height="50"/>
+        <rect x="631" y="-26" width="14" height="24"/><circle cx="638" cy="-32" r="7"/></g>
+      <g fill="#a9bcd3" opacity=".9"><path d="M1240,190 l40,-70 v70 z"/><path d="M1236,192 h54 l-8,10 h-38 z"/></g>
+      <path fill="none" stroke="#3fa9dc" stroke-width="5" d="M0,236 q40,-12 80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0"/>
+    </svg>
+  </div>
+  <div id="stage"></div>
+  <div class="rotate-hint">📱↻<br>Tourne ton téléphone<br><small>la révélation se regarde en paysage</small><br><a href="/">↩ Mon vote</a></div>
+  <button id="fs" title="Plein écran (touche F)">⛶ Plein écran</button>
+  <button id="snd" title="Son des annonces (touche S)">🔊 Son</button>
+  <div id="ann" class="ann hidden"></div>
+
+  <script src="/public/js/vendor/qrcode.js"></script>
+  <script src="/public/js/shared/client.js"></script>
+  <script src="/public/js/tv/sounds.js"></script>
+  <script src="/public/js/tv/stickman.js"></script>
+  <script src="/public/js/tv/charclage.js"></script>
+  <script src="/public/js/tv/tv.js"></script>
+</body>
+</html>

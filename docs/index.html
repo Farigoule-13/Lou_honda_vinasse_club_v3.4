@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#13294b">
+  <meta name="description" content="Lou Honda Vinasse Club : cépages, régions, appellations, quiz et règles du club de dégustation. Et l'entrée du jeu.">
+  <title>Lou Honda Vinasse Club</title>
+  <link rel="icon" href="img/favicon.png">
+  <link rel="apple-touch-icon" href="img/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1><a href="#/"><img class="logo-mini" src="img/logo.jpg" alt="">Lou Honda Vinasse Club</a></h1>
+    <span class="ver" id="ver"></span>
+  </header>
+  <nav class="tabs" id="tabs">
+    <a href="#/" data-tab="accueil"><span>🏠</span>Accueil</a>
+    <a href="#/apprendre" data-tab="apprendre"><span>📚</span>Apprendre</a>
+    <a href="#/quiz" data-tab="quiz"><span>🎓</span>Quiz</a>
+    <a href="#/regles" data-tab="regles"><span>📜</span>Règles</a>
+    <a href="#/jouer" data-tab="jouer" class="play"><span>🎮</span>Jouer</a>
+  </nav>
+  <main id="app"><p class="hint center">Chargement…</p></main>
+  <div class="toast" id="toast"></div>
+
+  <script src="data/regles.js"></script>
+  <script src="data/geo.js"></script>
+  <script src="data/scoring.js"></script>
+  <script src="data/fiches.js"></script>
+  <script src="data/exposants.js"></script>
+  <script src="data/monde.js"></script>
+  <script src="data/savoirs.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
