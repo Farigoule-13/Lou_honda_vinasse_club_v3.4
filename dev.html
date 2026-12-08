@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>LHVC — Labo de tests</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .ok { color: var(--ok); } .ko { color: var(--err); font-weight: bold; }
+    #summary { font-size: 1.3rem; font-weight: bold; }
+  </style>
+  <!-- ⚠️ DOIT être avant config.js : active le stockage isolé -->
+  <script>window.LHVC_TEST_MODE = true;</script>
+</head>
+<body>
+  <header class="app-header"><h1>🧪 Labo LHVC</h1><p>Mode test : vos vraies données ne sont pas touchées</p></header>
+  <main>
+    <div class="card">
+      <h2>Tests automatiques</h2>
+      <div class="row">
+        <label>Filtre (optionnel) <input id="filter" placeholder="ex : Scoring, bouclier…"></label>
+        <button class="primary" id="btn-tests">▶ Lancer les tests</button>
+      </div>
+      <p id="summary"></p>
+      <div id="test-out"></div>
+    </div>
+
+    <div class="card">
+      <h2>Simulation</h2>
+      <div class="row">
+        <label>Membres <input id="sim-n" type="number" value="8" min="3" max="12"></label>
+        <label>Graine <input id="sim-seed" type="number" value="42"></label>
+        <button class="primary" id="btn-sim">🎲 Simuler une soirée</button>
+        <button class="secondary" id="btn-stress">🏋️ Test de charge (50)</button>
+      </div>
+      <p class="hint">Le détail complet s'affiche dans la console (F12).</p>
+      <div id="sim-out"></div>
+    </div>
+
+    <div class="card">
+      <h2>Outils</h2>
+      <button class="secondary" id="btn-inv">Vérifier la cohérence</button>
+      <button class="secondary" id="btn-curve">Barème prix</button>
+      <pre id="tool-out">—</pre>
+    </div>
+  </main>
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Cœur de l'application -->
+  <script src="js/config.js"></script>
+  <script src="js/geo.js"></script>
+  <script src="js/stats.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/scoring.js"></script>
+  <script src="js/rankings.js"></script>
+  <script src="js/ui/common.js"></script>
+  <!-- Outils développeur -->
+  <script src="js/dev/testkit.js"></script>
+  <script src="js/dev/fixtures.js"></script>
+  <script src="js/dev/debug.js"></script>
+  <script src="js/dev/simulator.js"></script>
+  <!-- Tests -->
+  <script src="js/tests/stats.test.js"></script>
+  <script src="js/tests/scoring.test.js"></script>
+  <script src="js/tests/rankings.test.js"></script>
+  <script src="js/tests/state.test.js"></script>
+  <script src="js/tests/debug-sim.test.js"></script>
+
+  <script>
+    (() => {
+        /* ---- Vérification du chargement des modules ---- */
+      const REQUIRED = ['Config', 'Geo', 'Stats', 'Storage', 'State', 'Scoring', 'Rankings',
+                        'Test', 'Fixtures', 'Debug', 'Sim'];
+      const missing = REQUIRED.filter(m => !LHVC[m]);
+      if (missing.length) {
+        document.querySelector('main').insertAdjacentHTML('afterbegin',
+          `<div class="card" style="border:3px solid var(--err)">
+             <h2 style="color:var(--err)">⛔ Module(s) non chargé(s) : ${missing.join(', ')}</h2>
+             <p>Erreur de syntaxe probable. Ouvrez la console (F12) et regardez
+             la <strong>première</strong> ligne rouge (fichier et numéro de ligne).</p></div>`);
+      }
+      const { esc, fmt, table } = LHVC.UI.Common;
+      const $ = id => document.getElementById(id);
+      LHVC.Debug.installErrorHandler();
+
+      $('btn-tests').onclick = () => {
+        const res = LHVC.Test.run({ filter: $('filter').value });
+        const ko = res.filter(r => !r.ok).length;
+        $('summary').innerHTML = `<span class="${ko ? 'ko' : 'ok'}">${res.length - ko}/${res.length} tests OK</span>`;
+        $('test-out').innerHTML = table(['', 'Suite', 'Test', 'Erreur'],
+          [...res].sort((a, b) => a.ok - b.ok).map(r => [
+            r.ok ? '✅' : '❌', esc(r.suite), esc(r.test), `<span class="ko">${esc(r.error ?? '')}</span>`]));
+        LHVC.State.resetAll();   // nettoie le stockage de test
+      };
+
+      $('btn-sim').onclick = () => {
+        const out = LHVC.Sim.run({ members: +$('sim-n').value, seed: +$('sim-seed').value });
+        const rows = [...out.results.bottles].sort((a, b) => b.general - a.general);
+        $('sim-out').innerHTML = table(['#', 'N°', 'Par', 'Qualité cachée', 'Brut', 'Général', 'Normalisé', 'Olympique', 'Bonus'],
+          rows.map((r, i) => [i + 1, r.num, esc(r.owner),
+            fmt(out.members.find(p => p.num === r.num).wine.quality),
+            fmt(r.rawMean), fmt(r.general), fmt(r.normalized), fmt(r.olympic), fmt(r.breakdown.total)]));
+      };
+
+      $('btn-stress').onclick = () => {
+        const issues = LHVC.Sim.stress(50);
+        $('sim-out').innerHTML = issues.length
+          ? `<pre>${esc(JSON.stringify(issues, null, 2))}</pre>`
+          : '<p class="ok">✅ 50 soirées simulées sans aucun problème</p>';
+      };
+
+      $('btn-inv').onclick = () => {
+        const p = LHVC.Debug.report();
+        $('tool-out').textContent = p.length ? p.join('\n') : '✅ État cohérent';
+      };
+      $('btn-curve').onclick = () => {
+        $('tool-out').textContent = LHVC.Debug.priceCurve().map(r => `${r.prix.toFixed(2)} € → ${r.bonus}`).join('\n');
+      };
+    })();
+  </script>
+</body>
+</html>

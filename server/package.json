@@ -1,0 +1,14 @@
+{
+  "name": "lhvc-server",
+  "version": "3.4.0",
+  "private": true,
+  "description": "Serveur du Lou Honda Vinasse Club : vote par téléphone, écran télé, page animateur",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node run-tests.js",
+    "bots": "node tools/fake-phones.js 9",
+    "simulations": "node tools/simulations.js --n 1000",
+    "savim": "LHVC_MODE=savim node server.js"
+  },
+  "engines": { "node": ">=18" }
+}
